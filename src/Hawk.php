@@ -60,14 +60,8 @@ class Hawk
     {
         foreach ($files as $file) {
             $newBlockRegion = new BlockRegion($file);
-            if (empty($this->blockRegions)) {
+            if (!$this->containsRegion($this->blockRegions, $newBlockRegion->getCoordinates())) {
                 $this->blockRegions[] = $newBlockRegion;
-            } else {
-                foreach ($this->blockRegions as $region) {
-                    if (!$region->getCoordinates()->equals($newBlockRegion->getCoordinates())) {
-                        $this->blockRegions[] = new BlockRegion($file);
-                    }
-                }
             }
         }
     }
@@ -79,16 +73,25 @@ class Hawk
     {
         foreach ($files as $file) {
             $newEntitiesRegion = new EntitiesRegion($file);
-            if (empty($this->entitiesRegions)) {
+            if (!$this->containsRegion($this->entitiesRegions, $newEntitiesRegion->getCoordinates())) {
                 $this->entitiesRegions[] = $newEntitiesRegion;
-            } else {
-                foreach ($this->entitiesRegions as $region) {
-                    if (!$region->getCoordinates()->equals($newEntitiesRegion->getCoordinates())) {
-                        $this->entitiesRegions[] = new EntitiesRegion($file);
-                    }
-                }
             }
         }
+    }
+
+    /**
+     * @param Region[] $regions
+     * @param McCoordinates2D $coordinates
+     * @return bool
+     */
+    protected function containsRegion(array $regions, McCoordinates2D $coordinates): bool
+    {
+        foreach ($regions as $region) {
+            if ($region->getCoordinates()->equals($coordinates)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
