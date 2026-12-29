@@ -9,6 +9,7 @@ use Aternos\Hawk\McCoordinatesFloat;
 use Aternos\Hawk\Tests\Unit\HawkTestCase;
 use Aternos\Nbt\IO\Writer\StringWriter;
 use Aternos\Nbt\NbtFormat;
+use Aternos\Nbt\Tag\CompoundTag;
 use DirectoryIterator;
 use Exception;
 
@@ -176,19 +177,30 @@ abstract class IntegrationTestCase extends HawkTestCase
 
         $sections = [];
         foreach ($sectionsTag as $sectionTag) {
-            $entries = [];
-            foreach ($sectionTag as $key => $value) {
-                $writer = (new StringWriter())->setFormat(NbtFormat::JAVA_EDITION);
-                // write() only accepts a CompoundTag as root, writeContent() works for every tag
-                $value->writeContent($writer);
-                $entries[$key] = bin2hex($writer->getStringData());
-            }
-            ksort($entries);
+            $entries = $this->encodeEntries($sectionTag);
             $y = $sectionTag->getByte("Y")->getValue();
             $this->assertArrayNotHasKey($y, $sections, "Section " . $y . " exists twice");
             $sections[$y] = $entries;
         }
         ksort($sections);
         return $sections;
+    }
+
+    /**
+     * @param CompoundTag $tag
+     * @return array<string, string> Hex encoded NBT of every entry in $tag, by key
+     * @throws Exception
+     */
+    protected function encodeEntries(CompoundTag $tag): array
+    {
+        $entries = [];
+        foreach ($tag as $key => $value) {
+            $writer = (new StringWriter())->setFormat(NbtFormat::JAVA_EDITION);
+            // write() only accepts a CompoundTag as root, writeContent() works for every tag
+            $value->writeContent($writer);
+            $entries[$key] = bin2hex($writer->getStringData());
+        }
+        ksort($entries);
+        return $entries;
     }
 }

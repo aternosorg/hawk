@@ -207,9 +207,9 @@ abstract class BlockChunk extends Chunk
      */
     public function replaceTags(): void
     {
-        $writer = (new ZLibCompressedStringWriter())->setFormat(NbtFormat::JAVA_EDITION);
+        $writer = new ZLibCompressedStringWriter()->setFormat(NbtFormat::JAVA_EDITION);
         $this->setTags();
-        $this->tag->write($writer);
+        $this->createRootTag()->write($writer);
         $this->compressedData = $writer->getStringData();
         $this->compressedDataLength = strlen($this->compressedData);
     }
@@ -259,12 +259,25 @@ abstract class BlockChunk extends Chunk
         $this->tag->set($this->sectionsTagName, $this->createSectionsTag());
         $this->tag->set($this->blockEntitiesTagName, $this->createBlockEntitiesTag());
         $this->tag->set($this->entitiesTagName, $this->createEntitiesTag());
-        if ($this->hasLevelTag) {
-            $tag = new CompoundTag();
-            $tag->set("Level", $this->tag);
-            $tag->set("DataVersion", (new IntTag())->setValue($this->version));
-            $this->tag = $tag;
+    }
+
+    /**
+     * Creates the tag that is written to the region file.
+     * Before 1.18, the chunk data is wrapped in a "Level" tag.
+     * $this->tag stays unwrapped, so the chunk can be changed and saved again.
+     *
+     * @return CompoundTag
+     * @throws Exception
+     */
+    protected function createRootTag(): CompoundTag
+    {
+        if (!$this->hasLevelTag) {
+            return $this->tag;
         }
+        $rootTag = new CompoundTag();
+        $rootTag->set("Level", $this->tag);
+        $rootTag->set("DataVersion", new IntTag()->setValue($this->version));
+        return $rootTag;
     }
 
     /**
