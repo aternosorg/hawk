@@ -99,6 +99,15 @@ abstract class Chunk
 
     /**
      * @codeCoverageIgnore
+     * @return int Data version, chunks in the same region file can have different versions
+     */
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    /**
+     * @codeCoverageIgnore
      * @return int Offset in region file
      */
     public function getOffset(): int

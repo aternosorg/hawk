@@ -24,8 +24,6 @@ abstract class Region
 
     protected McCoordinates2D $coordinates;
 
-    protected int $version;
-
     /**
      * @var Chunk[]
      */
@@ -193,8 +191,8 @@ abstract class Region
         if (!($tag instanceof CompoundTag)) {
             throw new UnexpectedTagTypeException("Chunk " . $coordinates . " in region file \"" . $this->fileName . "\" is not a compound tag.");
         }
-        $this->version = $tag->getInt("DataVersion")->getValue();
-        return $this->addNewChunk($location, $offset, $compressedDataLength, $compressionScheme, $tag, $coordinates, $this->version);
+        $version = $tag->getInt("DataVersion")->getValue();
+        return $this->addNewChunk($location, $offset, $compressedDataLength, $compressionScheme, $tag, $coordinates, $version);
     }
 
     /**
