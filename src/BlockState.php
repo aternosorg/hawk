@@ -122,14 +122,14 @@ class BlockState
     }
 
     /**
-     * Creates new DataBlock with $blockName type
+     * Creates new DataBlock with $blockName type and default properties
      *
      * @param string $blockName
      * @return DataBlock
      */
     public function createDataBlock(string $blockName = "minecraft:stone"): DataBlock
     {
-        $paletteBlock = $this->palette->findPaletteBlock($blockName);
+        $paletteBlock = $this->palette->findPaletteBlockWithoutProperties($blockName);
         if ($paletteBlock === null) {
             $paletteBlock = $this->createPaletteBlock($blockName);
         }

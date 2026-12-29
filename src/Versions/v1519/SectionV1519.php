@@ -178,7 +178,7 @@ class SectionV1519 extends Section
      */
     public function createDataBlock(string $blockName = "minecraft:stone"): DataBlock
     {
-        $paletteBlock = $this->getPalette()->findPaletteBlock($blockName);
+        $paletteBlock = $this->getPalette()->findPaletteBlockWithoutProperties($blockName);
         if ($paletteBlock === null) {
             $paletteBlock = $this->createPaletteBlock($blockName);
         }

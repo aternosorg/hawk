@@ -59,6 +59,41 @@ class BlockTest extends IntegrationTestCase
      * @throws Exception
      */
     #[DataProvider('provideSingleBlockFile')]
+    public function testReplaceBlockDoesNotCopyPropertiesOfOtherBlocks(array $blockFiles, array $entitiesFiles): void
+    {
+        $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
+        if (!$this->areBlocksSupportedInDataSet()) {
+            $this->expectException(VersionNotSupportedException::class);
+        }
+        // The furnace of the test world has properties, e.g. "facing"
+        $furnaceProperties = $hawk->getBlock($this->getBlockCoords())->getPaletteBlock()->getProperties();
+        $this->assertNotEmpty($furnaceProperties);
+        $otherCoordinates = [new McCoordinates3D(1, 2, 1), new McCoordinates3D(1, 3, 1)];
+        foreach ($otherCoordinates as $coordinates) {
+            $hawk->replaceBlock($coordinates, "minecraft:furnace");
+        }
+        $hawk->save();
+
+        $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
+        foreach ($otherCoordinates as $coordinates) {
+            $block = $hawk->getBlock($coordinates)->getPaletteBlock();
+            $this->assertEquals("minecraft:furnace", $block->getName());
+            $this->assertEmpty($block->getProperties());
+        }
+        $this->assertEquals(
+            $furnaceProperties,
+            $hawk->getBlock($this->getBlockCoords())->getPaletteBlock()->getProperties()
+        );
+        $this->closeFiles($blockFiles, $entitiesFiles);
+    }
+
+    /**
+     * @param array $blockFiles
+     * @param array $entitiesFiles
+     * @return void
+     * @throws Exception
+     */
+    #[DataProvider('provideSingleBlockFile')]
     public function testReplaceBlock(array $blockFiles, array $entitiesFiles): void
     {
         $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
