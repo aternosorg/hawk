@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aternos\Hawk;
 
+use Aternos\Hawk\Enums\CompressionScheme;
 use Aternos\Hawk\Exceptions\SectionNotFoundException;
 use Aternos\Hawk\Exceptions\VersionNotSupportedException;
 use Aternos\Nbt\IO\Writer\ZLibCompressedStringWriter;
@@ -212,6 +213,8 @@ abstract class BlockChunk extends Chunk
         $this->tag->write($writer);
         $this->compressedData = $writer->getStringData();
         $this->compressedDataLength = strlen($this->compressedData);
+        // The chunk may have been read with another scheme, but it is always written with ZLib
+        $this->compressionScheme = CompressionScheme::ZLIB;
     }
 
     /**

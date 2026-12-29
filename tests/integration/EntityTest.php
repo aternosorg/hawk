@@ -127,4 +127,25 @@ class EntityTest extends IntegrationTestCase
         $this->assertEmpty($entities);
         $this->closeFiles($blockFiles, $entitiesFiles);
     }
+
+    /**
+     * @param int $compressionScheme
+     * @return void
+     * @throws Exception
+     */
+    #[DataProvider('provideCompressionSchemes')]
+    public function testSavedChunkCanBeReadWithEveryCompressionScheme(int $compressionScheme): void
+    {
+        $entitiesFile = static::createRegionWithCompressionScheme(
+            __DIR__ . "/../../examples/resources/versions/1.21/entities/r.0.0.mca",
+            $compressionScheme
+        );
+        $hawk = new Hawk(entitiesFiles: [$entitiesFile]);
+        $entityCount = count($hawk->getAllEntitiesFromChunk($this->getBlockCoords()));
+        $hawk->save();
+
+        $hawk = new Hawk(entitiesFiles: [$entitiesFile]);
+        $this->assertCount($entityCount, $hawk->getAllEntitiesFromChunk($this->getBlockCoords()));
+        $entitiesFile->close();
+    }
 }

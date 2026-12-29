@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aternos\Hawk;
 
+use Aternos\Hawk\Enums\CompressionScheme;
 use Aternos\Hawk\Enums\SeekType;
 use Aternos\Hawk\Exceptions\ChunkDoesNotExistException;
 use Aternos\Hawk\Exceptions\InvalidCompressionSchemeException;
@@ -184,9 +185,9 @@ abstract class Region
         $compressedDataLength = $this->file->readStringToUInt32BigEndian();
         $compressionScheme = $this->file->readStringToUInt8();
         $reader = match ($compressionScheme) {
-            1 => new GZipCompressedStringReader($this->file->read($compressedDataLength - 1), NbtFormat::JAVA_EDITION),
-            2 => new ZLibCompressedStringReader($this->file->read($compressedDataLength - 1), NbtFormat::JAVA_EDITION),
-            3 => new StringReader($this->file->read($compressedDataLength - 1), NbtFormat::JAVA_EDITION),
+            CompressionScheme::GZIP => new GZipCompressedStringReader($this->file->read($compressedDataLength - 1), NbtFormat::JAVA_EDITION),
+            CompressionScheme::ZLIB => new ZLibCompressedStringReader($this->file->read($compressedDataLength - 1), NbtFormat::JAVA_EDITION),
+            CompressionScheme::UNCOMPRESSED => new StringReader($this->file->read($compressedDataLength - 1), NbtFormat::JAVA_EDITION),
             default => throw new InvalidCompressionSchemeException($compressionScheme, $this->fileName, $coordinates),
         };
         $tag = Tag::load($reader);
