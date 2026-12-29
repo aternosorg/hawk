@@ -12,9 +12,11 @@ use Aternos\Hawk\Entity;
 use Aternos\Hawk\Exceptions\InvalidRegionFilesException;
 use Aternos\Hawk\Exceptions\RegionNotFoundException;
 use Aternos\Hawk\Exceptions\VersionNotSupportedException;
+use Aternos\Hawk\File;
 use Aternos\Hawk\Hawk;
 use Aternos\Hawk\McCoordinates3D;
 use Aternos\Hawk\Property;
+use Aternos\Hawk\Region;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -136,6 +138,49 @@ class HawkTest extends HawkTestCase
         $this->assertNotEquals($regions, $hawkRegions);
         $this->assertCount(1, $hawkRegions);
         $this->closeFiles($blockFiles, $entitiesFiles);
+    }
+
+    /**
+     * @return array<string, array{string[], string[]}> File names and the coordinates of the regions they should load
+     */
+    public static function provideRegionFileNames(): array
+    {
+        return [
+            "different regions" => [
+                ["r.0.0.mca", "r.1.0.mca", "r.2.0.mca", "r.3.0.mca"],
+                ["0, 0", "1, 0", "2, 0", "3, 0"],
+            ],
+            "duplicate of the first region" => [
+                ["r.0.0.mca", "r.1.0.mca", "r.0.0.mca"],
+                ["0, 0", "1, 0"],
+            ],
+            "duplicate of a later region" => [
+                ["r.0.0.mca", "r.1.0.mca", "r.1.0.mca"],
+                ["0, 0", "1, 0"],
+            ],
+        ];
+    }
+
+    /**
+     * @param string[] $fileNames
+     * @param string[] $expectedCoordinates
+     * @return void
+     * @throws Exception
+     */
+    #[DataProvider('provideRegionFileNames')]
+    public function testEachRegionIsLoadedOnce(array $fileNames, array $expectedCoordinates): void
+    {
+        $files = array_map(function (string $fileName): File {
+            $file = new File();
+            $file->setFileName($fileName);
+            return $file;
+        }, $fileNames);
+        $getCoordinates = fn(Region $region): string => (string)$region->getCoordinates();
+
+        $hawk = new Hawk($files, $files);
+
+        $this->assertSame($expectedCoordinates, array_map($getCoordinates, $hawk->getBlockRegions()));
+        $this->assertSame($expectedCoordinates, array_map($getCoordinates, $hawk->getEntitiesRegions()));
     }
 
     /**
