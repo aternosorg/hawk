@@ -2,6 +2,7 @@
 
 namespace Aternos\Hawk\Tests\Integration;
 
+use Aternos\Hawk\BlockRegion;
 use Aternos\Hawk\Exceptions\VersionNotSupportedException;
 use Aternos\Hawk\File;
 use Aternos\Hawk\Hawk;
@@ -107,6 +108,31 @@ class BlockTest extends IntegrationTestCase
                 "Entries of section " . $y . " changed"
             );
         }
+        $this->closeFiles($blockFiles, $entitiesFiles);
+    }
+
+    /**
+     * @param array $blockFiles
+     * @param array $entitiesFiles
+     * @return void
+     * @throws Exception
+     */
+    #[DataProvider('provideSingleBlockFile')]
+    public function testSavingTwiceKeepsChunkData(array $blockFiles, array $entitiesFiles): void
+    {
+        $readChunkEntries = fn() => $this->encodeEntries(
+            (new BlockRegion($blockFiles[0]))->getChunkFromBlock($this->getBlockCoords())->getTag()
+        );
+
+        $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
+        // Only chunks that were read are saved
+        $hawk->getAllBlockEntitiesFromChunk($this->getBlockCoords());
+        $hawk->save();
+        $entriesAfterFirstSave = $readChunkEntries();
+        $hawk->save();
+
+        $this->assertArrayHasKey("xPos", $entriesAfterFirstSave);
+        $this->assertSame($entriesAfterFirstSave, $readChunkEntries());
         $this->closeFiles($blockFiles, $entitiesFiles);
     }
 

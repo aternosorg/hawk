@@ -9,9 +9,6 @@ use Aternos\Hawk\McCoordinates3D;
 use Aternos\Hawk\Section;
 use Aternos\Hawk\Versions\v2586\BlockChunkV2586;
 use Aternos\Nbt\Tag\CompoundTag;
-use Aternos\Nbt\Tag\IntTag;
-use Aternos\Nbt\Tag\Tag;
-use Exception;
 
 class BlockChunkV2724 extends BlockChunkV2586
 {
@@ -40,12 +37,6 @@ class BlockChunkV2724 extends BlockChunkV2586
     {
         $this->tag->set($this->sectionsTagName, $this->createSectionsTag());
         $this->tag->set($this->blockEntitiesTagName, $this->createBlockEntitiesTag());
-        if($this->hasLevelTag){
-            $tag = new CompoundTag();
-            $tag->set("Level", $this->tag);
-            $tag->set("DataVersion", (new IntTag())->setValue($this->version));
-            $this->tag = $tag;
-        }
     }
 
 }
