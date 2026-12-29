@@ -11,14 +11,6 @@ use Exception;
 class EntitiesRegion extends Region
 {
     /**
-     * @param AbstractFile $file
-     */
-    public function __construct(AbstractFile $file)
-    {
-        parent::__construct($file);
-    }
-
-    /**
      * @param int $location
      * @param int $offset
      * @param int $compressedDataLength

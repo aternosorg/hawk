@@ -55,7 +55,6 @@ abstract class BlockChunk extends Chunk
     public function __construct(int $location, int $offset, int $compressedDataLength, int $compressionScheme, Tag $tag, McCoordinates2D $coordinates, int $version)
     {
         parent::__construct($location, $offset, $compressedDataLength, $compressionScheme, $tag, $coordinates, $version);
-        $this->version = $version;
         $this->loadBlockEntities();
         $this->loadSections();
     }

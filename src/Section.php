@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Aternos\Hawk;
 
 use Aternos\Nbt\Tag\CompoundTag;
-use Aternos\Nbt\Tag\Tag;
 use Exception;
 
 abstract class Section
 {
-    const BLOCKS_PER_SECTION = 4096;
+    public const int BLOCKS_PER_SECTION = 4096;
 
     protected int $version;
 

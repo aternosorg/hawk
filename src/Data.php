@@ -9,7 +9,7 @@ use Aternos\Nbt\Tag\LongArrayTag;
 
 abstract class Data
 {
-    const INTEGER_SIZE = 64;
+    public const int INTEGER_SIZE = 64;
 
     protected int $version;
 

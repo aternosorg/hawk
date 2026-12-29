@@ -13,13 +13,13 @@ class DataV2566 extends Data
 {
     /**
      * @param $tag
-     * @param $bitLength
-     * @param $bitmask
-     * @param $paletteBlocks
-     * @param $sectionY
+     * @param int $bitLength
+     * @param int $bitmask
+     * @param array $paletteBlocks
+     * @param int $sectionY
      * @return void
      */
-    public function readInts($tag, $bitLength, $bitmask, $paletteBlocks, $sectionY): void
+    public function readInts($tag, int $bitLength, int $bitmask, array $paletteBlocks, int $sectionY): void
     {
         $blockCounter = 0;
         $counter = 0;
@@ -43,7 +43,7 @@ class DataV2566 extends Data
     public function writeInts(int $bitLength, int $section): LongArrayTag
     {
         $data = new LongArrayTag();
-        $dataArrayLength = ceil(4096 / floor(static::INTEGER_SIZE / $bitLength));
+        $dataArrayLength = (int) ceil(4096 / intdiv(static::INTEGER_SIZE, $bitLength));
         $blockCounter = 0;
         for ($i = 0; $i < $dataArrayLength; $i++) {
             $int64 = 0;
