@@ -82,6 +82,22 @@ class Palette
     }
 
     /**
+     * Minecraft uses the default values for properties that are not set
+     *
+     * @param string $name
+     * @return PaletteBlock|null
+     */
+    public function findPaletteBlockWithoutProperties(string $name): ?PaletteBlock
+    {
+        foreach ($this->getPaletteBlocks() as $paletteBlock) {
+            if ($paletteBlock->getName() === $name && empty($paletteBlock->getProperties())) {
+                return $paletteBlock;
+            }
+        }
+        return null;
+    }
+
+    /**
      * @return PaletteBlock[]
      */
     public function getPaletteBlocks(): array
