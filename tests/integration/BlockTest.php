@@ -6,6 +6,7 @@ use Aternos\Hawk\Exceptions\VersionNotSupportedException;
 use Aternos\Hawk\File;
 use Aternos\Hawk\Hawk;
 use Aternos\Hawk\McCoordinates3D;
+use Aternos\Hawk\McCoordinatesFloat;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -73,6 +74,33 @@ class BlockTest extends IntegrationTestCase
         $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
         $block = $hawk->getBlock($this->getBlockCoords());
         $this->assertEquals("minecraft:wool", $block->getPaletteBlock()->getName());
+        $this->closeFiles($blockFiles, $entitiesFiles);
+    }
+
+    /**
+     * @param array $blockFiles
+     * @param array $entitiesFiles
+     * @return void
+     * @throws Exception
+     */
+    #[DataProvider('provideSingleBlockFile')]
+    public function testReplaceBlockDeletesItsBlockEntity(array $blockFiles, array $entitiesFiles): void
+    {
+        $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
+        if (!$this->areBlocksSupportedInDataSet()) {
+            $this->expectException(VersionNotSupportedException::class);
+        }
+        // Tests share the world files, so this uses the furnace that no other test replaces
+        $furnaceCoordinates = new McCoordinates3D(0, 0, 0);
+        $this->assertCount(1, $hawk->getBlockEntities("minecraft:furnace", new McCoordinatesFloat(0, 0, 0)));
+        $blockEntityCount = count($hawk->getAllBlockEntitiesFromChunk($this->getBlockCoords()));
+        $hawk->replaceBlock($furnaceCoordinates, "minecraft:stone");
+        $hawk->save();
+
+        $hawk = new Hawk(blockFiles: $blockFiles, entitiesFiles: $entitiesFiles);
+        $this->assertCount(0, $hawk->getBlockEntities("minecraft:furnace", new McCoordinatesFloat(0, 0, 0)));
+        // Block entities of other blocks are kept
+        $this->assertCount($blockEntityCount - 1, $hawk->getAllBlockEntitiesFromChunk($this->getBlockCoords()));
         $this->closeFiles($blockFiles, $entitiesFiles);
     }
 
