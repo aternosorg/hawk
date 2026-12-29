@@ -11,11 +11,6 @@ use Exception;
 
 class BlockRegion extends Region
 {
-    public function __construct(AbstractFile $file)
-    {
-        parent::__construct($file);
-    }
-
     /**
      * @param int $location
      * @param int $offset

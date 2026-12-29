@@ -210,7 +210,7 @@ abstract class Chunk
          */
         $location = $this->getOffset() << 8;
         // Add length to Location
-        return AbstractFile::uInt32BigEndianToString($location | ceil($length / 4096));
+        return AbstractFile::uInt32BigEndianToString($location | (int) ceil($length / 4096));
     }
 
     /**

@@ -29,7 +29,7 @@ class SectionV2860 extends SectionV2730
 
     protected ?CompoundTag $biomes = null;
 
-    protected const BAD_METHOD_MESSAGE = "Not used anymore due to structural redesign.";
+    protected const string BAD_METHOD_MESSAGE = "Not used anymore due to structural redesign.";
 
     /**
      * Overloaded with new and newFromTag

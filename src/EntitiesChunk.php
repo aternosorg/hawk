@@ -8,17 +8,10 @@ use Aternos\Nbt\IO\Writer\ZLibCompressedStringWriter;
 use Aternos\Nbt\NbtFormat;
 use Aternos\Nbt\Tag\CompoundTag;
 use Aternos\Nbt\Tag\ListTag;
-use Aternos\Nbt\Tag\Tag;
 use Exception;
 
 class EntitiesChunk extends Chunk
 {
-    public function __construct(int $location, int $offset, int $compressedDataLength, int $compressionScheme, Tag $tag, McCoordinates2D $coordinates, int $version)
-    {
-        parent::__construct($location, $offset, $compressedDataLength, $compressionScheme, $tag, $coordinates, $version);
-
-    }
-
     /**
      * @return void
      * @throws Exception

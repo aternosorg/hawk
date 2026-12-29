@@ -25,8 +25,8 @@ use Exception;
 class VersionHelper
 {
     // 1.13 (the flattening) is the first version with block state palettes
-    private const BLOCK_SUPPORT = 1519;
-    private const DATA_VERSIONS = [
+    private const int BLOCK_SUPPORT = 1519;
+    private const array DATA_VERSIONS = [
         5023 => [
             "name" => "26.3",
             "class" => BlockChunkV5023::class,
