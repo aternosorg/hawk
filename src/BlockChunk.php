@@ -140,7 +140,7 @@ abstract class BlockChunk extends Chunk
 
     /**
      * Searches for section, if no section is found(sections full of air do not get saved) it creates a new section
-     * Replaces block at $coordinates with $blockName
+     * Replaces block at $coordinates with $blockName and deletes the block entity of the old block
      *
      * @codeCoverageIgnore
      * @param McCoordinates3D $coordinates
@@ -158,9 +158,10 @@ abstract class BlockChunk extends Chunk
             $section = $this->addEmptySection($coordinates);
         }
         $section->replaceBlock($coordinates, $blockName);
-        $blockEntities = $this->getBlockEntities($blockName, $coordinates);
-        foreach ($blockEntities as $blockEntity) {
-            $this->deleteBlockEntity($blockEntity);
+        foreach ($this->blockEntities as $blockEntity) {
+            if ($blockEntity->getCoordinates()->equals($coordinates)) {
+                $this->deleteBlockEntity($blockEntity);
+            }
         }
     }
 
