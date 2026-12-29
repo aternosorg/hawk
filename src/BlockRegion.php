@@ -24,8 +24,8 @@ class BlockRegion extends Region
      */
     public function addNewChunk(int $location, int $offset, int $compressedDataLength, int $compressionScheme, CompoundTag $tag, McCoordinates2D $coordinates, int $version): Chunk
     {
-        $chunkClass = VersionHelper::getChunkClassFromVersion($this->version);
-        if(VersionHelper::hasLevelTag($this->version)){
+        $chunkClass = VersionHelper::getChunkClassFromVersion($version);
+        if(VersionHelper::hasLevelTag($version)){
             $tag = $tag->getCompound("Level");
         }
         $chunk = new $chunkClass($location, $offset, $compressedDataLength, $compressionScheme, $tag, $coordinates, $version);
@@ -57,8 +57,8 @@ class BlockRegion extends Region
     {
         $chunk = $this->getChunkFromBlock(McCoordinatesFloat::get3DCoordinates($coordinates));
 
-        if(!VersionHelper::hasEntitiesTag($this->version)){
-            throw new EntitiesNotInBlockRegionException($this->fileName, $this->version);
+        if(!VersionHelper::hasEntitiesTag($chunk->getVersion())){
+            throw new EntitiesNotInBlockRegionException($this->fileName, $chunk->getVersion());
         }
         if (!($chunk instanceof BlockChunk)) {
             throw new UnexpectedChunkTypeException($chunk, BlockChunk::class, $this->fileName);
@@ -93,8 +93,8 @@ class BlockRegion extends Region
         if (!($chunk instanceof BlockChunk)) {
             throw new UnexpectedChunkTypeException($chunk, BlockChunk::class, $this->fileName);
         }
-        if(!VersionHelper::hasEntitiesTag($this->version)){
-            throw new EntitiesNotInBlockRegionException($this->fileName, $this->version);
+        if(!VersionHelper::hasEntitiesTag($chunk->getVersion())){
+            throw new EntitiesNotInBlockRegionException($this->fileName, $chunk->getVersion());
         }
         return $chunk->getAllEntities();
     }
