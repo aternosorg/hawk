@@ -160,6 +160,48 @@ abstract class IntegrationTestCase extends HawkTestCase
     }
 
     /**
+     * @return array<string, array{int}>
+     */
+    public static function provideCompressionSchemes(): array
+    {
+        return [
+            "GZip" => [1],
+            "ZLib" => [2],
+            "uncompressed" => [3],
+        ];
+    }
+
+    /**
+     * Creates an in-memory region file that only contains chunk 0, 0 of the file at $path
+     *
+     * @param string $path Path of a region file with ZLib compressed chunks
+     * @param int $compressionScheme Compression scheme of the chunk in the new file
+     * @return File
+     * @throws Exception
+     */
+    protected static function createRegionWithCompressionScheme(string $path, int $compressionScheme): File
+    {
+        $content = file_get_contents($path);
+        $chunkOffset = (unpack("N", $content)[1] >> 8) * 4096;
+        $compressedDataLength = unpack("N", $content, $chunkOffset)[1] - 1;
+        $nbt = zlib_decode(substr($content, $chunkOffset + 5, $compressedDataLength));
+        $chunkData = match ($compressionScheme) {
+            1 => gzencode($nbt),
+            2 => gzcompress($nbt),
+            3 => $nbt,
+        };
+        $chunk = pack("NC", strlen($chunkData) + 1, $compressionScheme) . $chunkData;
+        $sectorCount = (int)ceil(strlen($chunk) / 4096);
+        // The header takes the first two sectors, the chunk starts after it
+        $header = str_pad(pack("N", (2 << 8) | $sectorCount), 2 * 4096, "\0");
+
+        $file = new File();
+        $file->setFileName("r.0.0.mca");
+        $file->setContent($header . str_pad($chunk, $sectorCount * 4096, "\0"));
+        return $file;
+    }
+
+    /**
      * Reads the raw section tags of the chunk at the block coordinates, as hex encoded NBT per key and section Y.
      * Uses the binary writer instead of toSNBT(), which older versions of aternos/nbt (for PHP 8.0) do not have.
      *

@@ -159,4 +159,26 @@ class BlockTest extends IntegrationTestCase
         $this->assertEquals("minecraft:wool", $block->getPaletteBlock()->getName());
         $this->closeFiles($blockFiles, $entitiesFiles);
     }
+
+    /**
+     * @param int $compressionScheme
+     * @return void
+     * @throws Exception
+     */
+    #[DataProvider('provideCompressionSchemes')]
+    public function testSavedChunkCanBeReadWithEveryCompressionScheme(int $compressionScheme): void
+    {
+        $blockFile = static::createRegionWithCompressionScheme(
+            __DIR__ . "/../../examples/resources/versions/1.21/region/r.0.0.mca",
+            $compressionScheme
+        );
+        $hawk = new Hawk(blockFiles: [$blockFile]);
+        $hawk->replaceBlock($this->getBlockCoords(), "minecraft:wool");
+        $hawk->save();
+
+        $hawk = new Hawk(blockFiles: [$blockFile]);
+        $block = $hawk->getBlock($this->getBlockCoords());
+        $this->assertEquals("minecraft:wool", $block->getPaletteBlock()->getName());
+        $blockFile->close();
+    }
 }
